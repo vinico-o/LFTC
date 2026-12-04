@@ -5,9 +5,12 @@ const resultadoTexto = document.getElementById("af-result-text");
 const stepBar = document.getElementById("af-step-bar");
 const tape = document.getElementById("af-tape");
 const stepInfo = document.getElementById("af-step-info");
+const multiResultados = document.getElementById("af-multi-resultados");
+const multiTbody = document.getElementById("af-multi-tbody");
 
 // indicadores de cada estado
 let estadoSelecionado = null;
+let conexaoSelecionada = null; // guarda a seta clicada para poder apagar depois
 let estadoInicial = null; // o estado inicial é unico
 const estadosFinais = new Set(); // podem existir vários estados finais
 
@@ -36,10 +39,51 @@ jsPlumb.ready(() => {
             ["Arrow", { location: 1, width: 10, length: 10 }]
         ]
     });
+
+    //clicar na seta seleciona ela quando nao estiver conectando
+    jp.bind("click", (conn, e) => {
+        if(e) {
+            e.stopPropagation();
+        }
+        if(!modoConexao) {
+            selecionarConexao(conn);
+        }
+    });
 });
+
+// tira a marcacao visual da conexao selecionada
+function desselecionarConexao() {
+    if(conexaoSelecionada) {
+        // Verifica se a conexao ainda existe no jsPlumb antes de mexer no estilo
+        if(jp && jp.getAllConnections().includes(conexaoSelecionada)) {
+            conexaoSelecionada.setPaintStyle({ stroke: "cornflowerblue", strokeWidth: 2 });
+            const ov = conexaoSelecionada.getOverlay("rotulo");
+            if(ov && ov.getElement && ov.getElement()) {
+                ov.getElement().classList.remove("selecionada");
+            }
+        }
+        conexaoSelecionada = null;
+    }
+}
+
+// Selecionando uma transicao pra usuario conseguir remover
+function selecionarConexao(conn) {
+    selecionarEstado(null);
+
+    if(conn) {
+        conexaoSelecionada = conn;
+        conn.setPaintStyle({ stroke: "#3978c5", strokeWidth: 3.5 });
+        const ov = conn.getOverlay("rotulo");
+        if(ov && ov.getElement && ov.getElement()) {
+            ov.getElement().classList.add("selecionada");
+        }
+    }
+}
 
 // função de selecionar estado
 function selecionarEstado(id) {
+    desselecionarConexao();
+
     document.querySelectorAll(".estado").forEach(el => {
         el.classList.remove("selecionado");
     });
@@ -214,9 +258,77 @@ function alternarFinal() {
     }
 }
 
-// excluir o estado selecionado
+// excluir o estado selecionado ou a transicao selecionada
 function excluirSelecionado() {
     if(!estadoSelecionado) {
+        if(!conexaoSelecionada) {
+            return;
+        }
+
+        const conn = conexaoSelecionada;
+        const origem = conn.sourceId;
+        const destino = conn.targetId;
+        const transicoesPar = transicoes.filter(t => t.origem === origem && t.destino === destino);
+
+        limparSimulacaoSeAtiva();
+
+        //se so tem 1 simbolo na seta ja apaga direto
+        if(transicoesPar.length <= 1) {
+            transicoes = transicoes.filter(t => !(t.origem === origem && t.destino === destino));
+            desselecionarConexao();
+            jp.deleteConnection(conn);
+            return;
+        }
+
+        // Quando tiver mais de um simbolo na mesma seta, pergunta qual remover
+        const listaSimbolos = transicoesPar
+            .map(t => (t.simbolo === "" ? "ε" : t.simbolo))
+            .join(", ");
+
+        const resposta = window.prompt(
+            `Símbolos nessa transição (${origem} → ${destino}): ${listaSimbolos}\nDigite o símbolo para remover (ou deixe vazio para apagar todos):`
+        );
+
+        if(resposta === null) {
+            return;
+        }
+
+        const entrada = resposta.trim();
+
+        //vazio significa remover todas as transições desse par
+        if(entrada === "") {
+            transicoes = transicoes.filter(t => !(t.origem === origem && t.destino === destino));
+            desselecionarConexao();
+            jp.deleteConnection(conn);
+            return;
+        }
+
+        const simboloAlvo = entrada === "ε" ? "" : entrada;
+        const existeSimbolo = transicoesPar.some(t => t.simbolo === simboloAlvo);
+
+        if(!existeSimbolo) {
+            window.alert("Símbolo não encontrado nessa transição!");
+            return;
+        }
+
+        transicoes = transicoes.filter(
+            t => !(t.origem === origem && t.destino === destino && t.simbolo === simboloAlvo)
+        );
+
+        const restantes = transicoes.filter(t => t.origem === origem && t.destino === destino);
+        if(restantes.length === 0) {
+            desselecionarConexao();
+            jp.deleteConnection(conn);
+        } else {
+            //atualizando o rotulo com o que sobrou
+            const simbolosRestantes = restantes
+                .map(t => (t.simbolo === "" ? "ε" : t.simbolo))
+                .join(", ");
+            const overlay = conn.getOverlay("rotulo");
+            if(overlay) {
+                overlay.setLabel(simbolosRestantes);
+            }
+        }
         return;
     }
 
@@ -251,6 +363,7 @@ function limparGrafo() {
 
     //reseta as variáveis
     estadoSelecionado = null;
+    conexaoSelecionada = null;
     estadoInicial = null;
     estadosFinais.clear();
     transicoes = [];
@@ -258,6 +371,9 @@ function limparGrafo() {
     modoConexao = false;
     origemConexao = null;
     btnConnect.classList.remove("ativo");
+
+    if(multiTbody) multiTbody.innerHTML = "";
+    if(multiResultados) multiResultados.classList.add("oculto");
 
     resetarSimulacao();
 }
@@ -397,6 +513,23 @@ function atualizarFita(cadeia, indiceChar) {
     }
 }
 
+//Formata conjunto de estados tipo {q0, q1} ou ∅
+function formatarConjuntoEstados(estadosSet) {
+    if(!estadosSet || estadosSet.size === 0) {
+        return "∅";
+    }
+    return "{" + Array.from(estadosSet).join(", ") + "}";
+}
+
+// roda uma cadeia inteira e devolve se aceitou e os passos
+function avaliarCadeia(cadeia) {
+    const passos = gerarPassos(cadeia);
+    const ultimo = passos[passos.length - 1];
+    const leuTudo = cadeia.length === 0 || ultimo.indiceChar === cadeia.length - 1;
+    const aceita = leuTudo && Array.from(ultimo.estados).some(id => estadosFinais.has(id));
+    return { passos, ultimo, aceita };
+}
+
 // Mostra um passo especifico destacando estados, setas, fita e status
 function mostrarPasso(idx) {
     const passo = passosSimulacao[idx];
@@ -428,19 +561,9 @@ function mostrarPasso(idx) {
         });
     }
 
-    let listaEstados = "";
-    if(passo.estados.size > 0) {
-        let nomes = "";
-        for(const id of passo.estados) {
-            if(nomes !== "") {
-                nomes += ", ";
-            }
-            nomes += id;
-        }
-        listaEstados = "{" + nomes + "}";
-    } else {
-        listaEstados = "∅ (sem transição)";
-    }
+    const listaEstados = passo.estados.size > 0
+        ? formatarConjuntoEstados(passo.estados)
+        : "∅ (sem transição)";
 
     if(idx === 0) {
         stepInfo.textContent = `Início: ${listaEstados}`;
@@ -503,6 +626,78 @@ function avancarPassoManual() {
     mostrarPasso(indicePasso);
 }
 
+//executa a simulacao inteira de uma vez mostrando o resultado final
+function simularUnica() {
+    if(!estadoInicial) {
+        window.alert("Defina um estado inicial antes de simular!");
+        return;
+    }
+
+    selecionarEstado(null);
+
+    cadeiaSimulada = document.getElementById("input-cadeia").value;
+    passosSimulacao = gerarPassos(cadeiaSimulada);
+    indicePasso = passosSimulacao.length - 1;
+
+    mostrarPasso(indicePasso);
+}
+
+// Testando varias cadeias de uma vez e montando a tabela
+function simularMultiplasEntradas() {
+    if(!estadoInicial) {
+        window.alert("Defina um estado inicial antes de simular!");
+        return;
+    }
+
+    const texto = document.getElementById("input-multiplas").value;
+    if(texto === "") {
+        window.alert("Digite pelo menos uma cadeia para testar!");
+        return;
+    }
+
+    const linhas = texto.replace(/\r/g, "").split("\n");
+    //tira linha vazia sobrando no final se tiver mais de uma linha
+    while(linhas.length > 1 && linhas[linhas.length - 1] === "") {
+        linhas.pop();
+    }
+
+    multiTbody.innerHTML = "";
+
+    for(const linha of linhas) {
+        // aceita ε digitado direto como cadeia vazia
+        const cadeia = linha.trim() === "ε" ? "" : linha;
+        const res = avaliarCadeia(cadeia);
+
+        const tr = document.createElement("tr");
+
+        const tdCadeia = document.createElement("td");
+        tdCadeia.textContent = cadeia === "" ? "ε" : cadeia;
+
+        const tdEstados = document.createElement("td");
+        tdEstados.textContent = formatarConjuntoEstados(res.ultimo.estados);
+
+        const tdResultado = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = "multi-badge " + (res.aceita ? "multi-aceita" : "multi-rejeitada");
+        badge.textContent = res.aceita ? "Aceita" : "Rejeitada";
+        tdResultado.appendChild(badge);
+
+        tr.appendChild(tdCadeia);
+        tr.appendChild(tdEstados);
+        tr.appendChild(tdResultado);
+        multiTbody.appendChild(tr);
+    }
+
+    multiResultados.classList.remove("oculto");
+}
+
+// Limpa area de multiplas entradas e esconde tabela
+function limparMultiplas() {
+    document.getElementById("input-multiplas").value = "";
+    multiTbody.innerHTML = "";
+    multiResultados.classList.add("oculto");
+}
+
 // Eventos dos botoes
 document.getElementById("btn-add-state").addEventListener("click", adicionarEstado);
 document.getElementById("btn-connect").addEventListener("click", alternarModoConexao);
@@ -510,14 +705,21 @@ document.getElementById("btn-set-start").addEventListener("click", definirInicia
 document.getElementById("btn-toggle-final").addEventListener("click", alternarFinal);
 document.getElementById("btn-delete").addEventListener("click", excluirSelecionado);
 document.getElementById("btn-clear").addEventListener("click", limparGrafo);
+document.getElementById("btn-simular-unica").addEventListener("click", simularUnica);
 document.getElementById("btn-simular").addEventListener("click", iniciarSimulacao);
 document.getElementById("btn-passo-anterior").addEventListener("click", voltarPassoManual);
 document.getElementById("btn-passo").addEventListener("click", avancarPassoManual);
 document.getElementById("btn-reset-sim").addEventListener("click", resetarSimulacao);
+document.getElementById("btn-simular-multiplas").addEventListener("click", simularMultiplasEntradas);
+document.getElementById("btn-limpar-multiplas").addEventListener("click", limparMultiplas);
 document.getElementById("input-cadeia").addEventListener("keydown", (e) => {
     if(e.key === "Enter") {
         avancarPassoManual();
     }
 });
-//clicar fora desmarca o estado selecionado
-canvas.addEventListener("click", () => selecionarEstado(null));
+//clicar fora desmarca o estado ou a conexao selecionada
+canvas.addEventListener("click", (e) => {
+    if(e.target === canvas) {
+        selecionarEstado(null);
+    }
+});

@@ -93,6 +93,12 @@
                     autocomplete="off"
                     spellcheck="false"
                 >
+                <button type="button" id="btn-simular-unica" class="btn-icone" title="Simulação Única (Executar Direto)" aria-label="Simulação Única">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <polygon points="3 5 13 12 3 19 3 5"></polygon>
+                        <polygon points="12 5 22 12 12 19 12 5"></polygon>
+                    </svg>
+                </button>
                 <button type="button" id="btn-simular" class="btn-icone" title="Iniciar Simulação (Passo a Passo)" aria-label="Iniciar Simulação">
                     <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
                         <polygon points="6 4 20 12 6 20 6 4"></polygon>
@@ -137,8 +143,41 @@
                 <span><strong>▷◯</strong> Estado Inicial</span>
                 <span><strong>◎</strong> Estado Final</span>
                 <span>Arraste os estados para posicionar</span>
-                <span>Passe o mouse sobre os botões para ver a função</span>
+                <span>Clique em um estado ou transição para selecionar e excluir</span>
             </footer>
+        </section>
+
+        <section class="af-multi-panel" aria-label="Simulação de Múltiplas Entradas">
+            <div class="af-multi-header">
+                <h2>Múltiplas Entradas</h2>
+                <span class="af-multi-hint">Digite uma cadeia por linha (use ε para cadeia vazia)</span>
+            </div>
+
+            <div class="af-multi-controls">
+                <textarea
+                    id="input-multiplas"
+                    rows="4"
+                    placeholder="Ex:&#10;a&#10;ab&#10;abba&#10;ε"
+                    spellcheck="false"
+                ></textarea>
+                <div class="af-multi-actions">
+                    <button type="button" id="btn-simular-multiplas">Testar Entradas</button>
+                    <button type="button" id="btn-limpar-multiplas" class="btn-secundario">Limpar</button>
+                </div>
+            </div>
+
+            <div id="af-multi-resultados" class="af-multi-resultados oculto">
+                <table class="af-multi-table">
+                    <thead>
+                        <tr>
+                            <th>Cadeia</th>
+                            <th>Estados Alcançados</th>
+                            <th>Resultado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="af-multi-tbody"></tbody>
+                </table>
+            </div>
         </section>
     </main>
 </body>

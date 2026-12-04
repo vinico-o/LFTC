@@ -155,6 +155,13 @@
     border-radius: 6px;
     font-size: 13px;
     font-weight: 600;
+    cursor: pointer;
+}
+
+.rotulo-transicao.selecionada {
+    border-color: #3978c5;
+    background-color: #e8f0fe;
+    color: #1e3a8a;
 }
 
 .af-step-bar {
@@ -222,4 +229,112 @@
 .estado.sim-rejeitado {
     background-color: #fee2e2;
     border-color: #dc2626;
+}
+
+/*painel de multiplas entradas*/
+.af-multi-panel {
+    background-color: #fff;
+    border: 3px solid cornflowerblue;
+    border-radius: 12px;
+    padding: 15px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.af-multi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.af-multi-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: #333;
+}
+
+.af-multi-hint {
+    font-size: 13px;
+    color: #666;
+}
+
+.af-multi-controls {
+    display: flex;
+    gap: 12px;
+    align-items: stretch;
+    flex-wrap: wrap;
+}
+
+#input-multiplas {
+    flex: 1;
+    min-width: 240px;
+    border-radius: 12px;
+    border: 3px solid cornflowerblue;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: medium;
+    resize: vertical;
+    box-sizing: border-box;
+}
+
+.af-multi-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    justify-content: flex-start;
+}
+
+.af-multi-actions button {
+    margin-top: 0;
+}
+
+.btn-secundario {
+    background-color: #F4F5F7;
+    color: #333;
+    border: 2px solid #ccc;
+}
+
+.af-multi-resultados.oculto {
+    display: none;
+}
+
+/* Tabela dos resultados das cadeias testadas */
+.af-multi-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.af-multi-table th {
+    background-color: #F4F5F7;
+}
+
+.af-multi-table th,
+.af-multi-table td {
+    padding: 8px 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+}
+
+.multi-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.multi-aceita {
+    background-color: #dcfce7;
+    color: #16a34a;
+    border: 1px solid #16a34a;
+}
+
+.multi-rejeitada {
+    background-color: #fee2e2;
+    color: #dc2626;
+    border: 1px solid #dc2626;
 }
