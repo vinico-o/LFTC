@@ -1,0 +1,225 @@
+.btn-icone {
+    min-width: 44px;
+    width: 44px;
+    padding: 0;
+    margin-top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-icone svg {
+    pointer-events: none;
+}
+
+.af-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 10px 20px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.af-toolbar,
+.af-simulation-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background-color: #fff;
+    padding: 12px 20px;
+    border: 3px solid cornflowerblue;
+    border-radius: 12px;
+}
+
+.af-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.af-group-title {
+    font-size: 14px;
+    font-weight: bold;
+    color: #555;
+}
+
+.af-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.af-input-row input {
+    height: 40px;
+    width: 300px;
+    border-radius: 12px;
+    border: 3px solid cornflowerblue;
+    padding: 0 15px;
+    font-size: medium;
+    box-sizing: border-box;
+}
+
+.af-feedback-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.af-status-label {
+    font-weight: 600;
+    color: #555;
+}
+
+.af-result-box {
+    min-width: 170px;
+    padding: 8px 15px;
+    border-radius: 12px;
+    background-color: #F4F5F7;
+    border: 2px solid #ccc;
+    text-align: center;
+}
+
+.af-workspace {
+    background-color: #fff;
+    border: 3px solid cornflowerblue;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+#af-canvas {
+    width: 100%;
+    height: 480px;
+    position: relative;
+    background-color: #fff;
+}
+
+.af-canvas-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+    padding: 10px 15px;
+    background-color: #F4F5F7;
+    border-top: 2px solid #ddd;
+    font-size: 14px;
+    color: #555;
+}
+
+.btn-icone.ativo {
+    background-color: #3978c5;
+}
+
+.estado {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background-color: #fff;
+    border: 3px solid cornflowerblue;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    cursor: grab;
+    user-select: none;
+}
+
+.estado.selecionado {
+    border-color: #3978c5;
+    background-color: #e8f0fe;
+}
+
+.estado.inicial::before {
+    content: "";
+    position: absolute;
+    left: -22px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 34px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 34'%3E%3Cpolygon points='2,2 19,17 2,32' fill='white' stroke='cornflowerblue' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.estado.final {
+    box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 7px cornflowerblue;
+}
+
+.rotulo-transicao {
+    background-color: #fff;
+    padding: 2px 6px;
+    border: 2px solid cornflowerblue;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.af-step-bar {
+    flex-basis: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 10px;
+    border-top: 2px solid #F4F5F7;
+}
+
+.af-step-bar.oculto {
+    display: none;
+}
+
+.af-tape {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tape-char {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid cornflowerblue;
+    border-radius: 6px;
+    background-color: #fff;
+    font-weight: 600;
+}
+
+.tape-char.lido {
+    background-color: #F4F5F7;
+    border-color: #ccc;
+    color: #777;
+}
+
+.tape-char.atual {
+    background-color: cornflowerblue;
+    border-color: #3978c5;
+    color: #fff;
+}
+
+#af-step-info {
+    font-size: 14px;
+    font-weight: 600;
+    color: #555;
+}
+
+.estado.sim-ativo {
+    background-color: #fef08a;
+    border-color: #ca8a04;
+}
+
+.estado.sim-aceito {
+    background-color: #dcfce7;
+    border-color: #16a34a;
+}
+
+.estado.sim-rejeitado {
+    background-color: #fee2e2;
+    border-color: #dc2626;
+}
